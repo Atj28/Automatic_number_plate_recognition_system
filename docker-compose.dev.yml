@@ -1,0 +1,29 @@
+# Development override — use with:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# Or for local dev without Docker:
+#   1. Start Redis:     docker run -d -p 6379:6379 redis:7-alpine
+#   2. Start backend:   cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000
+#   3. Start frontend:  cd frontend && npm install && npm run dev
+
+version: "3.9"
+
+services:
+
+  backend:
+    build: ./backend
+    volumes:
+      - ./backend:/app
+    environment:
+      - REDIS_HOST=redis
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
